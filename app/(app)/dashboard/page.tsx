@@ -7,7 +7,7 @@ import {
 } from "@/lib/db/collections";
 import {
   computeTotals,
-  classifyLeaseReminders,
+  classifyInstallment,
   computeExpensesTotal,
   computeInvestmentsTotal,
   computeLeaseProfit,
@@ -89,14 +89,13 @@ async function DashboardContent() {
 
     dueThisMonth += computeDueThisMonth(lease.installments, startOfMonth, startOfNextMonth);
 
-    const { overdue: leaseOverdue, upcoming: leaseUpcoming } = classifyLeaseReminders(
-      lease.installments,
-      today
-    );
-    overdueCount += leaseOverdue.length;
-    upcomingCount += leaseUpcoming.length;
-    for (const inst of leaseUpcoming) {
-      upcomingTotal += inst.scheduledAmount;
+    for (const inst of lease.installments) {
+      const bucket = classifyInstallment(inst.installmentDate, inst.receivedAmount, today);
+      if (bucket === "overdue") overdueCount++;
+      if (bucket === "upcoming") {
+        upcomingCount++;
+        upcomingTotal += inst.scheduledAmount;
+      }
     }
 
     const itemName = getLeaseItemName(lease.bike);
