@@ -12,8 +12,10 @@ import {
   computeInvestmentsTotal,
   computeLeaseProfit,
   computeCashInHand,
+  computeTotalCashAndBank,
   computeMethodTotals,
   computeDueThisMonth,
+  getLeaseItemName,
 } from "@/lib/lease-calculations";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { StatTile } from "@/components/StatTile";
@@ -96,7 +98,8 @@ async function DashboardContent() {
       }
     }
 
-    modelCounts.set(lease.bike.model, (modelCounts.get(lease.bike.model) ?? 0) + 1);
+    const itemName = getLeaseItemName(lease.bike);
+    modelCounts.set(itemName, (modelCounts.get(itemName) ?? 0) + 1);
   }
 
   const netProfit = totalBikeProfit - generalExpensesTotal;
@@ -106,6 +109,10 @@ async function DashboardContent() {
     totalCostPrice,
     totalLeaseExpenses,
     totalGeneralExpenses: generalExpensesTotal,
+  });
+  const totalCashAndBank = computeTotalCashAndBank({
+    cashInHand,
+    totalBankTransferReceived,
   });
 
   const topModels = [...modelCounts.entries()]
@@ -177,6 +184,12 @@ async function DashboardContent() {
           tone={cashInHand < 0 ? "critical" : "default"}
           hint="Investment + cash received − bike costs − expenses (bank transfers not included)"
         />
+        <StatTile
+          label="Total (Bank + Cash in hand)"
+          value={`Rs. ${formatCurrency(totalCashAndBank)}`}
+          tone={totalCashAndBank < 0 ? "critical" : "default"}
+          hint="Cash in hand + bank transfers received"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -190,7 +203,7 @@ async function DashboardContent() {
             <Table>
               <THead>
                 <Th>Customer</Th>
-                <Th>Bike</Th>
+                <Th>Bike / Mobile</Th>
                 <Th>Status</Th>
                 <Th>Created</Th>
                 <Th />
@@ -201,7 +214,7 @@ async function DashboardContent() {
                   return (
                     <tr key={lease._id!.toString()}>
                       <Td>{lease.customer.name}</Td>
-                      <Td>{lease.bike.model}</Td>
+                      <Td>{getLeaseItemName(lease.bike)}</Td>
                       <Td>
                         <span
                           className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -232,7 +245,7 @@ async function DashboardContent() {
 
         <div className="border border-gold rounded overflow-hidden">
           <div className="bg-sidebar text-white px-4 py-2 font-semibold text-sm uppercase tracking-wide border-b-2 border-gold">
-            Leases by Bike Model
+            Leases by Bike / Mobile
           </div>
           {topModels.length === 0 ? (
             <p className="px-4 py-3 text-sm text-neutral-500">No leases yet.</p>

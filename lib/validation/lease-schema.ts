@@ -7,6 +7,7 @@ const residentialStatusSchema = z.enum(["own", "rent"]);
 const dateStringSchema = z.string().min(1, "Required").pipe(z.coerce.date());
 
 export const bikeSchema = z.object({
+  name: z.string().trim().optional().default(""),
   chassisNo: z.string().min(1, "Required"),
   engineNo: z.string().min(1, "Required"),
   model: z.string().min(1, "Required"),

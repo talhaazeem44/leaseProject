@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Td } from "@/components/Table";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -55,11 +57,13 @@ export function PaymentRow({
   leaseId: string;
   installment: Installment;
 }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isEditing, setIsEditing] = useState(false);
   const isPaid = installment.receivedAmount !== null;
   const boundAction = recordPayment.bind(null, leaseId, installment.sr);
   const undo = useUndoPayment(leaseId, installment.sr, () => setIsEditing(false));
+  const receiptHref = `/leases/${leaseId}/receipt/${installment.sr}`;
 
   if (installment.sr === 0) {
     return (
@@ -72,7 +76,14 @@ export function PaymentRow({
         <Td>{installment.shortOver ?? 0}</Td>
         <Td>{formatCurrency(installment.remainingBalance)}</Td>
         <Td>{formatCurrency(installment.latePaymentCharges)}</Td>
-        <Td colSpan={5}>ADVANCE</Td>
+        <Td colSpan={4}>ADVANCE</Td>
+        <Td>
+          {(installment.receivedAmount ?? 0) > 0 && (
+            <Link href={receiptHref} className="not-italic text-sidebar hover:underline text-xs font-medium">
+              Print
+            </Link>
+          )}
+        </Td>
       </tr>
     );
   }
@@ -96,6 +107,12 @@ export function PaymentRow({
           <div className="flex flex-col items-start gap-1">
             <StatusBadge status="paid" />
             <div className="flex gap-2">
+              <Link
+                href={receiptHref}
+                className="text-sidebar hover:underline text-xs font-medium"
+              >
+                Print
+              </Link>
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
@@ -133,7 +150,12 @@ export function PaymentRow({
             startTransition(async () => {
               try {
                 await boundAction(formData);
-                toast.success(isPaid ? "Payment updated" : "Payment recorded");
+                toast.success(isPaid ? "Payment updated" : "Payment recorded", {
+                  action: {
+                    label: "Print Receipt",
+                    onClick: () => router.push(receiptHref),
+                  },
+                });
                 setIsEditing(false);
               } catch (err) {
                 toast.error(err instanceof Error ? err.message : "Something went wrong");
@@ -265,11 +287,13 @@ export function PaymentCard({
   leaseId: string;
   installment: Installment;
 }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isEditing, setIsEditing] = useState(false);
   const isPaid = installment.receivedAmount !== null;
   const boundAction = recordPayment.bind(null, leaseId, installment.sr);
   const undo = useUndoPayment(leaseId, installment.sr, () => setIsEditing(false));
+  const receiptHref = `/leases/${leaseId}/receipt/${installment.sr}`;
 
   if (installment.sr === 0) {
     return (
@@ -281,6 +305,13 @@ export function PaymentCard({
         <CardField label="Scheduled" value={formatCurrency(installment.scheduledAmount)} />
         <CardField label="Received" value={formatCurrency(installment.receivedAmount ?? 0)} />
         <CardField label="Remaining Balance" value={formatCurrency(installment.remainingBalance)} />
+        {(installment.receivedAmount ?? 0) > 0 && (
+          <div className="flex justify-end pt-1">
+            <Link href={receiptHref} className="text-sidebar hover:underline text-xs font-medium">
+              Print Receipt
+            </Link>
+          </div>
+        )}
       </div>
     );
   }
@@ -307,6 +338,9 @@ export function PaymentCard({
         {installment.chequeNo && <CardField label="Cheque #" value={installment.chequeNo} />}
         {installment.bankName && <CardField label="Bank" value={installment.bankName} />}
         <div className="flex justify-end gap-4 pt-1">
+          <Link href={receiptHref} className="text-sidebar hover:underline text-xs font-medium">
+            Print Receipt
+          </Link>
           <button
             type="button"
             onClick={() => setIsEditing(true)}
@@ -345,7 +379,12 @@ export function PaymentCard({
           startTransition(async () => {
             try {
               await boundAction(formData);
-              toast.success(isPaid ? "Payment updated" : "Payment recorded");
+              toast.success(isPaid ? "Payment updated" : "Payment recorded", {
+                action: {
+                  label: "Print Receipt",
+                  onClick: () => router.push(receiptHref),
+                },
+              });
               setIsEditing(false);
             } catch (err) {
               toast.error(err instanceof Error ? err.message : "Something went wrong");

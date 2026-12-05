@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getLeasesCollection } from "@/lib/db/collections";
+import { getLeaseItemName } from "@/lib/lease-calculations";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { buildMobileSearchRegex } from "@/lib/search";
 import { Table, THead, Th, Td } from "@/components/Table";
@@ -88,7 +89,7 @@ async function LeasesContent({ searchParams }: Pick<PageProps<"/leases">, "searc
                     <span className="text-gold-dark text-xs">View →</span>
                   </div>
                   <div className="text-neutral-600">
-                    {lease.bike.model} · {lease.bike.chassisNo}
+                    {getLeaseItemName(lease.bike)} · {lease.bike.chassisNo}
                   </div>
                   <div className="text-neutral-600">{lease.customer.mobileNo}</div>
                   <div className="text-neutral-600">
@@ -113,7 +114,7 @@ async function LeasesContent({ searchParams }: Pick<PageProps<"/leases">, "searc
                 <Th>File Ref</Th>
                 <Th>Customer</Th>
                 <Th>Mobile No</Th>
-                <Th>Bike Model</Th>
+                <Th>Bike / Mobile</Th>
                 <Th>Chassis #</Th>
                 <Th>Tenure</Th>
                 <Th>Monthly Installment</Th>
@@ -130,7 +131,7 @@ async function LeasesContent({ searchParams }: Pick<PageProps<"/leases">, "searc
                       <Td>{lease.creditPlan.fileRefNo || "—"}</Td>
                       <Td>{lease.customer.name}</Td>
                       <Td>{lease.customer.mobileNo}</Td>
-                      <Td>{lease.bike.model}</Td>
+                      <Td>{getLeaseItemName(lease.bike)}</Td>
                       <Td>{lease.bike.chassisNo}</Td>
                       <Td>{lease.creditPlan.numberOfInstallments} mo</Td>
                       <Td>Rs. {formatCurrency(monthly)}</Td>

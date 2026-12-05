@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ObjectId } from "mongodb";
 import { getLeasesCollection } from "@/lib/db/collections";
-import { computeTotals, computeExpensesTotal, computeLeaseProfit } from "@/lib/lease-calculations";
+import { computeTotals, computeExpensesTotal, computeLeaseProfit, getLeaseItemName } from "@/lib/lease-calculations";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { SectionHeader, InfoGrid, InfoField, Table, THead, Th, Td } from "@/components/Table";
 import { ActionForm } from "@/components/ActionForm";
@@ -60,7 +60,7 @@ async function LeaseDetail({ params }: Pick<PageProps<"/leases/[id]">, "params">
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h1 className="text-xl font-bold">
-          Lease — {customer.name} ({bike.model})
+          Lease — {customer.name} ({getLeaseItemName(bike)})
         </h1>
         <div className="flex items-center gap-2">
           <Link
@@ -112,8 +112,9 @@ async function LeaseDetail({ params }: Pick<PageProps<"/leases/[id]">, "params">
       </div>
 
       <div className="border border-gold rounded overflow-hidden">
-        <SectionHeader>Motorcycle Information</SectionHeader>
+        <SectionHeader>Bike / Mobile Information</SectionHeader>
         <InfoGrid>
+          <InfoField label="Bike / Mobile Name" value={bike.name || "—"} />
           <InfoField label="Chassis #" value={bike.chassisNo} />
           <InfoField label="Engine #" value={bike.engineNo} />
           <InfoField label="Purchase Date" value={formatDate(bike.purchaseDate)} />

@@ -43,6 +43,7 @@ function Field({
   required = false,
   defaultValue,
   readOnly = false,
+  placeholder,
 }: {
   label: string;
   name: string;
@@ -50,6 +51,7 @@ function Field({
   required?: boolean;
   defaultValue?: string | number;
   readOnly?: boolean;
+  placeholder?: string;
 }) {
   return (
     <div>
@@ -63,6 +65,7 @@ function Field({
         required={required}
         defaultValue={defaultValue}
         readOnly={readOnly}
+        placeholder={placeholder}
         className={readOnly ? lockedInputClass : inputClass}
       />
     </div>
@@ -209,7 +212,14 @@ export function LeaseForm({ rates, editing }: { rates: RateOption[]; editing?: E
         </p>
       )}
 
-      <SectionCard title="Motorcycle Information">
+      <SectionCard title="Bike / Mobile Information">
+        <Field
+          label="Bike / Mobile Name"
+          name="bike.name"
+          placeholder="e.g. CG 125, CD 70, iPhone 15"
+          required
+          defaultValue={editing?.bike.name}
+        />
         <Field
           label="Chassis #"
           name="bike.chassisNo"
@@ -222,7 +232,13 @@ export function LeaseForm({ rates, editing }: { rates: RateOption[]; editing?: E
           required
           defaultValue={editing?.bike.engineNo}
         />
-        <Field label="Model" name="bike.model" required defaultValue={editing?.bike.model} />
+        <Field
+          label="Model"
+          name="bike.model"
+          placeholder="e.g. 2026"
+          required
+          defaultValue={editing?.bike.model}
+        />
         <Field label="Color" name="bike.color" required defaultValue={editing?.bike.color} />
         <Field
           label="Purchase Date"

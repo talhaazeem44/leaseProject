@@ -1,6 +1,7 @@
 import type { ObjectId } from "mongodb";
 
 export interface Bike {
+  name?: string;
   chassisNo: string;
   engineNo: string;
   model: string;

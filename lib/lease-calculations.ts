@@ -219,6 +219,25 @@ export function computeLeaseProfit(params: {
 }
 
 /**
+ * Display label for the leased item (bike name like "CG 125" / "CD 70" or mobile name).
+ * Falls back to `model` for older leases created before `name` was added.
+ */
+export function getLeaseItemName(bike: { name?: string; model: string }): string {
+  const name = bike.name?.trim();
+  return name ? name : bike.model;
+}
+
+/**
+ * Total liquid funds across physical cash in hand and bank transfers received.
+ */
+export function computeTotalCashAndBank(params: {
+  cashInHand: number;
+  totalBankTransferReceived: number;
+}): number {
+  return round2(params.cashInHand + params.totalBankTransferReceived);
+}
+
+/**
  * Actual physical cash on hand: capital you've put into the business plus
  * money customers have paid in as cash (bank transfers sit in the bank, not
  * in your hand, so they're excluded here), minus money actually spent

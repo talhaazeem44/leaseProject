@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getLeasesCollection } from "@/lib/db/collections";
-import { classifyInstallment } from "@/lib/lease-calculations";
+import { classifyInstallment, getLeaseItemName } from "@/lib/lease-calculations";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Table, THead, Th, Td } from "@/components/Table";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -44,7 +44,7 @@ async function RemindersContent() {
         leaseId: lease._id!.toString(),
         customerName: lease.customer.name,
         mobileNo: lease.customer.mobileNo,
-        bikeModel: lease.bike.model,
+        bikeModel: getLeaseItemName(lease.bike),
         sr: inst.sr,
         installmentDate: inst.installmentDate,
         scheduledAmount: inst.scheduledAmount,
@@ -86,7 +86,7 @@ function ReminderSection({
           <THead>
             <Th>Customer</Th>
             <Th>Mobile</Th>
-            <Th>Bike</Th>
+            <Th>Bike / Mobile</Th>
             <Th>Installment #</Th>
             <Th>Due Date</Th>
             <Th>Amount Due</Th>

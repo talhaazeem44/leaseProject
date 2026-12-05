@@ -101,8 +101,9 @@ export default function PrintBlankLeasePage() {
       </div>
 
       <div className="border border-gold print:border-black rounded overflow-hidden print:break-inside-avoid">
-        <SectionHeader>Motorcycle Information</SectionHeader>
+        <SectionHeader>Bike / Mobile Information</SectionHeader>
         <FieldGrid>
+          <BlankField label="Bike / Mobile Name" />
           <BlankField label="Chassis #" />
           <BlankField label="Engine #" />
           <BlankField label="Purchase Date" />
