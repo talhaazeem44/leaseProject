@@ -107,7 +107,7 @@ export default function PrintBlankLeasePage() {
           <BlankField label="Chassis #" />
           <BlankField label="Engine #" />
           <BlankField label="Purchase Date" />
-          <BlankField label="Model" />
+          <BlankField label="Model Year" />
           <BlankField label="Color" />
           <BlankField label="Account No" />
           <BlankField label="Retail Price" />

@@ -118,7 +118,7 @@ async function LeaseDetail({ params }: Pick<PageProps<"/leases/[id]">, "params">
           <InfoField label="Chassis #" value={bike.chassisNo} />
           <InfoField label="Engine #" value={bike.engineNo} />
           <InfoField label="Purchase Date" value={formatDate(bike.purchaseDate)} />
-          <InfoField label="Model" value={bike.model} />
+          <InfoField label="Model Year" value={bike.model} />
           <InfoField label="Color" value={bike.color} />
           <InfoField label="Account No" value={bike.accountNo} />
           <InfoField label="Retail Price" value={`Rs. ${formatCurrency(bike.retailPrice)}`} />

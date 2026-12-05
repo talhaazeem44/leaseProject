@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getLeasesCollection } from "@/lib/db/collections";
-import { classifyInstallment, getLeaseItemName } from "@/lib/lease-calculations";
+import { classifyLeaseReminders, getLeaseItemName } from "@/lib/lease-calculations";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Table, THead, Th, Td } from "@/components/Table";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -37,19 +37,31 @@ async function RemindersContent() {
   const upcoming: ReminderRow[] = [];
 
   for (const lease of leases) {
-    for (const inst of lease.installments) {
-      const bucket = classifyInstallment(inst.installmentDate, inst.receivedAmount, today);
-      if (!bucket) continue;
-      const row: ReminderRow = {
-        leaseId: lease._id!.toString(),
-        customerName: lease.customer.name,
-        mobileNo: lease.customer.mobileNo,
-        bikeModel: getLeaseItemName(lease.bike),
+    const { overdue: leaseOverdue, upcoming: leaseUpcoming } = classifyLeaseReminders(
+      lease.installments,
+      today
+    );
+    const base = {
+      leaseId: lease._id!.toString(),
+      customerName: lease.customer.name,
+      mobileNo: lease.customer.mobileNo,
+      bikeModel: getLeaseItemName(lease.bike),
+    };
+    for (const inst of leaseOverdue) {
+      overdue.push({
+        ...base,
         sr: inst.sr,
         installmentDate: inst.installmentDate,
         scheduledAmount: inst.scheduledAmount,
-      };
-      (bucket === "overdue" ? overdue : upcoming).push(row);
+      });
+    }
+    for (const inst of leaseUpcoming) {
+      upcoming.push({
+        ...base,
+        sr: inst.sr,
+        installmentDate: inst.installmentDate,
+        scheduledAmount: inst.scheduledAmount,
+      });
     }
   }
 

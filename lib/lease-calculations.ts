@@ -277,3 +277,36 @@ export function classifyInstallment(
   if (diffDays <= upcomingWindowDays) return "upcoming";
   return null;
 }
+
+/**
+ * Splits a lease's installments into overdue and upcoming reminder buckets.
+ * All past-due unpaid installments go into `overdue`. Only the single earliest
+ * upcoming unpaid installment is returned in `upcoming`, and only when the lease
+ * has no overdue installments — so a customer with an unpaid overdue installment
+ * is not also listed under Upcoming for the following month.
+ */
+export function classifyLeaseReminders(
+  installments: Installment[],
+  today: Date,
+  upcomingWindowDays = 30
+): { overdue: Installment[]; upcoming: Installment[] } {
+  const ordered = [...installments].sort((a, b) => a.sr - b.sr);
+  const overdue: Installment[] = [];
+  const upcoming: Installment[] = [];
+
+  for (const inst of ordered) {
+    const bucket = classifyInstallment(
+      inst.installmentDate,
+      inst.receivedAmount,
+      today,
+      upcomingWindowDays
+    );
+    if (bucket === "overdue") {
+      overdue.push(inst);
+    } else if (bucket === "upcoming" && overdue.length === 0 && upcoming.length === 0) {
+      upcoming.push(inst);
+    }
+  }
+
+  return { overdue, upcoming };
+}

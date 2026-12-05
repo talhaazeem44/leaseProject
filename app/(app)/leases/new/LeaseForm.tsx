@@ -233,7 +233,7 @@ export function LeaseForm({ rates, editing }: { rates: RateOption[]; editing?: E
           defaultValue={editing?.bike.engineNo}
         />
         <Field
-          label="Model"
+          label="Model Year"
           name="bike.model"
           placeholder="e.g. 2026"
           required
